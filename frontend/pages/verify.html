@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подтверждение Email - Uptime Nexus</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>⚡ Uptime Nexus</h1>
+                <h2>Подтверждение Email</h2>
+            </div>
+
+            <div id="loading" class="loading" style="display: block;">
+                <p>Проверяем токен...</p>
+            </div>
+
+            <div id="success" class="alert alert-success" style="display: none;">
+                <h3>✅ Email подтвержден!</h3>
+                <p>Ваш аккаунт успешно активирован.</p>
+                <a href="login.html" class="btn btn-primary btn-block">Войти в систему</a>
+            </div>
+
+            <div id="error" class="alert alert-error" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script>
+        // Get token from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+
+        if (!token) {
+            showError('Токен не найден');
+        } else {
+            verifyEmail(token);
+        }
+
+        async function verifyEmail(token) {
+            try {
+                const response = await fetch(`${API_URL}/api/auth/verify?token=${token}`);
+                const data = await response.json();
+
+                document.getElementById('loading').style.display = 'none';
+
+                if (response.ok) {
+                    document.getElementById('success').style.display = 'block';
+                } else {
+                    showError(data.detail || 'Ошибка подтверждения');
+                }
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                showError('Ошибка подключения к серверу');
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            const errorDiv = document.getElementById('error');
+            errorDiv.innerHTML = `
+                <h3>❌ Ошибка</h3>
+                <p>${message}</p>
+                <a href="login.html" class="btn btn-secondary btn-block">На страницу входа</a>
+            `;
+            errorDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

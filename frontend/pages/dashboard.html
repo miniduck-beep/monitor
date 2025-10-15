@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Uptime Nexus</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>⚡ Uptime Nexus</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active">
+                    <span>📊</span> Дашборд
+                </a>
+                <a href="#monitors" class="nav-item" onclick="showSection('monitors')">
+                    <span>🔍</span> Мониторы
+                </a>
+                <a href="#subscription" class="nav-item" onclick="showSection('subscription')">
+                    <span>💳</span> Подписка
+                </a>
+                <a href="#settings" class="nav-item" onclick="showSection('settings')">
+                    <span>⚙️</span> Настройки
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <span id="userEmail"></span>
+                </div>
+                <button onclick="logout()" class="btn btn-secondary btn-block">Выход</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div id="overview-section" class="content-section active">
+                <div class="page-header">
+                    <h1>Обзор</h1>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🔍</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="totalMonitors">-</div>
+                            <div class="stat-label">Всего мониторов</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success">✅</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="upMonitors">-</div>
+                            <div class="stat-label">Работают</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon danger">❌</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="downMonitors">-</div>
+                            <div class="stat-label">Недоступны</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💎</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="currentPlan">-</div>
+                            <div class="stat-label">Текущий тариф</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Последние мониторы</h3>
+                        <button onclick="showSection('monitors')" class="btn btn-secondary">Все мониторы</button>
+                    </div>
+                    <div id="recentMonitors" class="monitors-list">
+                        <!-- Recent monitors will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="monitors-section" class="content-section">
+                <div class="page-header">
+                    <h1>Мониторы</h1>
+                    <button onclick="showCreateMonitorModal()" class="btn btn-primary">+ Добавить монитор</button>
+                </div>
+
+                <div class="card">
+                    <div id="monitorsList" class="monitors-list">
+                        <!-- Monitors will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="subscription-section" class="content-section">
+                <div class="page-header">
+                    <h1>Подписка</h1>
+                </div>
+
+                <div class="card">
+                    <div class="subscription-info">
+                        <h3>Текущий тариф: <span id="planName">-</span></h3>
+                        <div id="planDetails" class="plan-details">
+                            <!-- Plan details will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pricing-grid">
+                    <!-- Plans will be loaded here -->
+                </div>
+            </div>
+
+            <div id="settings-section" class="content-section">
+                <div class="page-header">
+                    <h1>Настройки</h1>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Уведомления</h3>
+                    </div>
+                    <form id="settingsForm" style="padding: 2rem;">
+                        <div class="form-group">
+                            <label class="form-label">Email для уведомлений</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="email" id="notificationEmail" class="form-input" 
+                                       placeholder="your@email.com" style="flex: 1;">
+                                <button type="button" onclick="testNotification('email')" 
+                                        class="btn btn-secondary" 
+                                        style="white-space: nowrap;">
+                                    📧 Тест
+                                </button>
+                            </div>
+                            <small style="color: var(--text-secondary);">
+                                На этот адрес будут приходить уведомления о проблемах с мониторами
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Telegram Chat ID (опционально)</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="text" id="telegramChatId" class="form-input" 
+                                       placeholder="123456789" style="flex: 1;">
+                                <button type="button" onclick="testNotification('telegram')" 
+                                        class="btn btn-secondary"
+                                        style="white-space: nowrap;">
+                                    💬 Тест
+                                </button>
+                            </div>
+                            <small style="color: var(--text-secondary);">
+                                Для получения уведомлений в Telegram. 
+                                <a href="#" target="_blank">Как получить Chat ID?</a>
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="notifyOnDown" checked>
+                                Уведомлять о недоступности сервиса
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" id="notifyOnUp" checked>
+                                Уведомлять о восстановлении сервиса
+                            </label>
+                        </div>
+
+                        <div class="alert alert-error" id="settingsError" style="display: none;"></div>
+                        <div class="alert alert-success" id="settingsSuccess" style="display: none;"></div>
+
+                        <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Monitor Modal -->
+    <div id="createMonitorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Создать монитор</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="createMonitorForm">
+                <div class="form-group">
+                    <label class="form-label">Название</label>
+                    <input type="text" name="name" class="form-input" placeholder="My Website" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Тип</label>
+                    <select name="type" class="form-input" required>
+                        <option value="https">HTTPS</option>
+                        <option value="http">HTTP</option>
+                        <option value="ping">Ping</option>
+                        <option value="port">Port</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Цель (URL/IP)</label>
+                    <input type="text" name="target" class="form-input" placeholder="https://example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Интервал (секунды)</label>
+                    <select name="interval" class="form-input" required>
+                        <option value="60">60 секунд</option>
+                        <option value="30">30 секунд</option>
+                        <option value="10">10 секунд</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="closeModal()" class="btn btn-secondary">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/dashboard.js"></script>
+    <!-- Edit Monitor Modal -->
+    <div id="editMonitorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Редактировать монитор</h2>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <form id="editMonitorForm">
+                <input type="hidden" id="editMonitorId">
+                <div class="form-group">
+                    <label class="form-label">Название</label>
+                    <input type="text" id="editName" class="form-input" placeholder="My Website" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Тип</label>
+                    <select id="editType" class="form-input" required>
+                        <option value="https">HTTPS</option>
+                        <option value="http">HTTP</option>
+                        <option value="ping">Ping</option>
+                        <option value="port">Port</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Цель (URL/IP)</label>
+                    <input type="text" id="editTarget" class="form-input" placeholder="https://example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Интервал (секунды)</label>
+                    <select id="editInterval" class="form-input" required>
+                        <option value="60">60 секунд</option>
+                        <option value="30">30 секунд</option>
+                        <option value="10">10 секунд</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Сохранить</button>
+                    <button type="button" onclick="closeEditModal()" class="btn btn-secondary" style="flex: 1;">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
